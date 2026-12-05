@@ -37,7 +37,7 @@ using this in production** (see Configuration below).
   money totals, a bar chart and recent records)
 - Loading and empty states, confirm-before-delete, toast success/error
   messages and inline form validation
-- Clean white professional interface with sidebar navigation
+- Calm teal/white medical interface with sidebar navigation, appointment timeline and doctor cards
 - Automated backend tests (pytest + FastAPI TestClient)
 
 ## Quick start (Windows)
@@ -140,7 +140,7 @@ hospital-management-system/
     |-- package.json
     |-- vite.config.js     dev server + /api proxy to port 8000
     `-- src/
-        |-- App.jsx        login, sidebar app, CRUD pages, workflow
+        |-- App.jsx        login, sidebar app, CRUD pages, book & bill workflow
         |-- main.jsx
         `-- index.css      Tailwind CSS
 ```

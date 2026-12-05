@@ -335,7 +335,7 @@ const CONFIG = {
   ]
 };
 const ACCENT = CONFIG.accent === "teal"
-  ? { bg: "bg-teal-700", hover: "hover:bg-teal-800", soft: "bg-teal-50 text-teal-800", bar: "bg-teal-600", ring: "focus:ring-teal-600" }
+  ? { bg: "bg-teal-600", hover: "hover:bg-teal-700", soft: "bg-teal-50 text-teal-800", bar: "bg-teal-500", ring: "focus:ring-teal-500" }
   : { bg: "bg-indigo-700", hover: "hover:bg-indigo-800", soft: "bg-indigo-50 text-indigo-800", bar: "bg-indigo-600", ring: "focus:ring-indigo-600" };
 const MAIN_ENTITY = CONFIG.entities[0].key;
 const TOKEN_KEY = "auth_token";
@@ -396,12 +396,16 @@ const ICONS = {
   check: "M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z",
   cash: "M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm9 7a3 3 0 100-6 3 3 0 000 6z",
   calendar: "M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z",
+  cross: "M12 5v14M5 12h14",
+  pulse: "M3 12h4l2.5-6 4 12 2.5-6h5",
+  doctor: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m20 0v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+  clock: "M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z",
 };
 const entityIcon = (key) =>
-  key.includes("fee") || key.includes("bill") ? ICONS.cash
-  : key.includes("attendance") || key.includes("result") ? ICONS.check
-  : key.includes("appointment") ? ICONS.calendar
-  : key.includes("class") ? ICONS.list : ICONS.users;
+  key === "patients" ? ICONS.users
+  : key === "doctors" ? ICONS.doctor
+  : key === "appointments" ? ICONS.calendar
+  : key === "bills" ? ICONS.cash : ICONS.list;
 
 function Badge({ value }) {
   const v = String(value || "");
@@ -412,7 +416,21 @@ function Badge({ value }) {
     : ["Partial", "Leave", "Scheduled", "Admitted"].includes(v)
     ? "bg-amber-50 text-amber-700 ring-amber-200"
     : "bg-slate-100 text-slate-700 ring-slate-200";
-  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${tone}`}>{v || "-"}</span>;
+  return (<span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${tone}`}><span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />{v || "-"}</span>);
+}
+
+const initials = (name = "") => {
+  const parts = String(name).replace(/^(Dr\.|Miss|Sir|Mr\.|Mrs\.)\s+/i, "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "?";
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+};
+
+function Avatar({ name, tone, size = "h-9 w-9 text-xs" }) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-full font-bold ${size} ${tone}`}>
+      {initials(name)}
+    </span>
+  );
 }
 
 function LoginPage({ onLogin }) {
@@ -420,7 +438,7 @@ function LoginPage({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const input = `w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-transparent focus:ring-2 ${ACCENT.ring}`;
+  const input = `w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-transparent focus:ring-2 ${ACCENT.ring}`;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -442,98 +460,202 @@ function LoginPage({ onLogin }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 font-sans">
-      <form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <div className={`flex h-11 w-11 items-center justify-center rounded-lg text-base font-bold text-white ${ACCENT.bg}`}>
-            {CONFIG.short.slice(0, 1)}
+    <div className="flex min-h-screen items-center justify-center bg-teal-50 px-4 py-8 font-sans">
+      <div className="w-full max-w-md">
+        <div className="mb-6 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm [&>svg]:h-8 [&>svg]:w-8">
+            <Icon d={ICONS.cross} />
           </div>
-          <div>
-            <h1 className="text-lg font-semibold leading-tight text-slate-900">{CONFIG.title}</h1>
-            <p className="text-sm text-slate-500">Sign in to continue</p>
+          <h1 className="text-2xl font-bold text-teal-950">Hospital Management System</h1>
+          <p className="mt-1 text-sm text-slate-500">Patients, doctors, appointments and billing</p>
+        </div>
+        <form onSubmit={submit} className="rounded-2xl border border-teal-100 bg-white p-8 shadow-sm">
+          <h2 className="text-base font-semibold text-teal-950">Staff sign in</h2>
+          <p className="mb-6 mt-1 text-sm text-slate-500">Use your admin account to continue.</p>
+          {error && (
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+          )}
+          <div className="space-y-4">
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-700">Username</span>
+              <input className={input} value={username} autoComplete="username"
+                onChange={(e) => setUsername(e.target.value)} placeholder="admin" />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1.5 block font-medium text-slate-700">Password</span>
+              <input className={input} type="password" value={password} autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
+            </label>
+            <button disabled={busy}
+              className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white shadow-sm disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+              {busy ? "Signing in..." : "Sign In"}
+            </button>
+            <p className="text-center text-xs text-slate-400">
+              Default login: admin / admin123 (change it in production)
+            </p>
           </div>
-        </div>
-        {error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
-        )}
-        <div className="space-y-4">
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Username</span>
-            <input className={input} value={username} autoComplete="username"
-              onChange={(e) => setUsername(e.target.value)} placeholder="admin" />
-          </label>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Password</span>
-            <input className={input} type="password" value={password} autoComplete="current-password"
-              onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
-          </label>
-          <button disabled={busy}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
-            {busy ? "Signing in..." : "Sign In"}
-          </button>
-          <p className="text-center text-xs text-slate-400">
-            Default login: admin / admin123 (change it in production)
-          </p>
-        </div>
-      </form>
+        </form>
+        <p className="mt-5 flex items-center justify-center gap-2 text-xs text-teal-800/70">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" /> Front desk, OPD and billing — one calm workspace
+        </p>
+      </div>
     </div>
   );
 }
 
-function Dashboard({ dash, go, loading }) {
+function Dashboard({ dash, go, loading, data }) {
   if (loading && !dash) return <p className="text-slate-500">Loading dashboard...</p>;
   if (!dash) return <p className="text-slate-500">Dashboard data is not available yet.</p>;
   const max = Math.max(1, ...dash.chart.data.map((x) => x.value));
+  const doctors = data.doctors || [];
+  const patients = data.patients || [];
+  const nameOf = (key, id) => (data[key] || []).find((r) => r.id === Number(id))?.name || `#${id}`;
+  const todays = (data.appointments || [])
+    .filter((a) => a.date === today())
+    .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  const recentPatients = [...patients].sort((a, b) => b.id - a.id).slice(0, 5);
+  const dotFor = (status) =>
+    status === "Completed" ? "bg-emerald-500" : status === "Cancelled" ? "bg-red-500" : "bg-amber-500";
+  const apptsFor = (doctorId) => (data.appointments || []).filter((a) => a.doctor_id === doctorId).length;
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {CONFIG.entities.map((e) => (
           <button key={e.key} onClick={() => go(e.key)}
-            className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-slate-300">
-            <div className={`mb-3 inline-flex rounded-lg p-2 ${ACCENT.soft}`}><Icon d={entityIcon(e.key)} /></div>
-            <div className="text-3xl font-semibold text-slate-900">{dash.counts[e.key] ?? 0}</div>
+            className="rounded-xl border border-teal-100 bg-white p-5 text-left shadow-sm transition hover:border-teal-300">
+            <div className="flex items-start justify-between">
+              <div className="inline-flex rounded-xl bg-teal-50 p-2.5 text-teal-700"><Icon d={entityIcon(e.key)} /></div>
+              <span className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
+            </div>
+            <div className="mt-4 text-3xl font-bold text-teal-950">{dash.counts[e.key] ?? 0}</div>
             <div className="mt-1 text-sm text-slate-500">Total {e.label}</div>
           </button>
         ))}
-        {dash.sums.map((s) => (
-          <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="text-2xl font-semibold text-slate-900">{fmt(s.value, s.format)}</div>
-            <div className="mt-1 text-sm text-slate-500">{s.label}</div>
+      </div>
+
+      <section className="grid grid-cols-2 rounded-xl bg-teal-700 text-white shadow-sm xl:grid-cols-4">
+        {dash.sums.map((s, i) => (
+          <div key={s.label} className={`p-5 ${i > 0 ? "border-l border-white/15" : ""} ${i >= 2 ? "max-xl:border-t max-xl:border-white/15" : ""} ${i === 2 ? "max-xl:border-l-0" : ""}`}>
+            <div className="text-xs font-semibold uppercase tracking-wide text-teal-100">{s.label}</div>
+            <div className="mt-1.5 text-2xl font-bold">{fmt(s.value, s.format)}</div>
           </div>
         ))}
-      </div>
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-5">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3">
-          <h2 className="mb-5 text-base font-semibold text-slate-900">{dash.chart.title}</h2>
-          {dash.chart.data.length === 0 && <p className="text-sm text-slate-500">No data yet.</p>}
-          <div className="space-y-3">
-            {dash.chart.data.map((row) => (
-              <div key={row.label} className="flex items-center gap-3 text-sm">
-                <span className="w-44 shrink-0 truncate text-slate-600">{row.label}</span>
-                <div className="h-6 flex-1 rounded bg-slate-100">
-                  <div className={`flex h-6 items-center justify-end rounded pr-2 text-xs font-semibold text-white ${ACCENT.bar}`}
-                    style={{ width: `${Math.max(8, (row.value / max) * 100)}%` }}>{row.value}</div>
-                </div>
-              </div>
-            ))}
+        <section className="rounded-xl border border-teal-100 bg-white p-6 shadow-sm lg:col-span-3">
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <div className="inline-flex rounded-xl bg-teal-50 p-2.5 text-teal-700"><Icon d={ICONS.clock} /></div>
+            <div>
+              <h2 className="text-base font-bold text-teal-950">Today&apos;s Appointments</h2>
+              <p className="text-xs text-slate-500">
+                {new Date().toLocaleDateString("en-PK", { weekday: "long", day: "numeric", month: "long" })} · {todays.length} scheduled
+              </p>
+            </div>
+            <button onClick={() => go("workflow")}
+              className="ml-auto rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-teal-700">
+              Book Appointment
+            </button>
           </div>
-        </section>
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">{dash.recent.title}</h2>
-          {dash.recent.items.length === 0 && <p className="text-sm text-slate-500">No records yet.</p>}
-          <ul className="divide-y divide-slate-100">
-            {dash.recent.items.map((item, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 py-3">
-                <div>
-                  <div className="text-sm font-medium text-slate-900">{item.title}</div>
-                  <div className="text-xs text-slate-500">{item.subtitle}</div>
+          {todays.length === 0 && (
+            <p className="rounded-lg bg-teal-50/60 px-4 py-8 text-center text-sm text-slate-500">
+              No appointments scheduled for today.
+            </p>
+          )}
+          <ol>
+            {todays.map((a, i) => (
+              <li key={a.id} className="grid grid-cols-[3.5rem_1rem_1fr] gap-3">
+                <div className="pt-3 text-right text-sm font-bold text-teal-800">{a.time}</div>
+                <div className="flex flex-col items-center">
+                  <span className={`mt-4 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ring-teal-50 ${dotFor(a.status)}`} />
+                  {i < todays.length - 1 && <span className="w-px flex-1 bg-teal-100" />}
                 </div>
-                <Badge value={item.meta} />
+                <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-teal-50/50 px-4 py-3">
+                  <Avatar name={nameOf("patients", a.patient_id)} tone="bg-teal-100 text-teal-800" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-semibold text-teal-950">{nameOf("patients", a.patient_id)}</div>
+                    <div className="truncate text-xs text-slate-500">
+                      {nameOf("doctors", a.doctor_id)}{a.reason ? ` · ${a.reason}` : ""}
+                    </div>
+                  </div>
+                  <Badge value={a.status} />
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
+
+        <div className="space-y-6 lg:col-span-2">
+          <section className="rounded-xl border border-teal-100 bg-white p-6 shadow-sm">
+            <h2 className="mb-5 text-base font-bold text-teal-950">{dash.chart.title}</h2>
+            {dash.chart.data.length === 0 && <p className="text-sm text-slate-500">No data yet.</p>}
+            <div className="space-y-3.5">
+              {dash.chart.data.map((row) => (
+                <div key={row.label} className="flex items-center gap-3 text-sm">
+                  <span className="w-36 shrink-0 truncate text-slate-600">{row.label}</span>
+                  <div className="h-5 flex-1 rounded-full bg-teal-50">
+                    <div className="flex h-5 items-center justify-end rounded-full bg-teal-500 pr-2 text-xs font-bold text-white"
+                      style={{ width: `${Math.max(14, (row.value / max) * 100)}%` }}>{row.value}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-teal-100 bg-white p-6 shadow-sm">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-base font-bold text-teal-950">Recent Patients</h2>
+              <button onClick={() => go("patients")} className="text-sm font-medium text-teal-700 hover:underline">View all</button>
+            </div>
+            {recentPatients.length === 0 && <p className="text-sm text-slate-500">No patients yet.</p>}
+            <ul className="divide-y divide-teal-50">
+              {recentPatients.map((p) => (
+                <li key={p.id} className="flex items-center gap-3 py-3">
+                  <Avatar name={p.name} tone="bg-cyan-100 text-cyan-800" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-semibold text-teal-950">{p.name}</div>
+                    <div className="truncate text-xs text-slate-500">{p.condition}</div>
+                  </div>
+                  <Badge value={p.status} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
+
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-teal-950">Our Doctors</h2>
+            <p className="text-sm text-slate-500">Specialists, consultation fees and availability.</p>
+          </div>
+          <button onClick={() => go("doctors")} className="shrink-0 text-sm font-medium text-teal-700 hover:underline">View all doctors</button>
+        </div>
+        {doctors.length === 0 && <p className="text-sm text-slate-500">No doctors yet.</p>}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {doctors.map((doc) => (
+            <div key={doc.id} className="rounded-xl border border-teal-100 bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-3.5">
+                <Avatar name={doc.name} tone="bg-teal-600 text-white" size="h-12 w-12 text-sm" />
+                <div className="min-w-0">
+                  <div className="truncate font-bold text-teal-950">{doc.name}</div>
+                  <div className="text-sm font-medium text-teal-700">{doc.specialization}</div>
+                </div>
+                <span className="ml-auto"><Badge value={doc.availability} /></span>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-teal-50 pt-3.5 text-sm">
+                <span className="text-slate-500">Consultation fee</span>
+                <span className="font-bold text-teal-950">{fmt(doc.fee, "currency")}</span>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-sm">
+                <span className="text-slate-500">Appointments on record</span>
+                <span className="font-semibold text-teal-800">{apptsFor(doc.id)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -728,40 +850,41 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+    <div className="rounded-xl border border-teal-100 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 border-b border-teal-100 px-5 py-4">
+        <div className="mr-1">
+          <h2 className="text-base font-semibold text-teal-950">{entity.label}</h2>
+          <p className="text-xs text-slate-500">{isMain ? total : visible.length} record(s)</p>
+        </div>
         <input value={query}
           onChange={(e) => { setQuery(e.target.value); setPage(1); }}
           placeholder={`Search ${entity.label.toLowerCase()}...`}
-          className="w-64 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-slate-400" />
+          className="w-64 rounded-lg border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500" />
         {!isMain && entity.filterBy && (
           <select value={filter} onChange={(e) => setFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none">
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500">
             <option value="">All {entity.filterBy.replace("_", " ")}</option>
             {filterValues.map((v) => <option key={v} value={v}>{v}</option>)}
           </select>
         )}
         {isMain && (
           <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none" aria-label="Sort by">
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500" aria-label="Sort by">
             <option value="id:desc">Newest first</option>
             <option value="id:asc">Oldest first</option>
             <option value="name:asc">Name A-Z</option>
             <option value="name:desc">Name Z-A</option>
           </select>
         )}
-        <span className="text-sm text-slate-500">
-          {isMain ? `${total} record(s)` : `${visible.length} record(s)`}
-        </span>
         <div className="ml-auto flex gap-2">
           {isMain && (
             <button onClick={exportCsv} disabled={exporting}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+              className="rounded-lg border border-teal-200 px-4 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-60">
               {exporting ? "Exporting..." : "Export CSV"}
             </button>
           )}
           <button onClick={() => openForm(null)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium text-white ${ACCENT.bg} ${ACCENT.hover}`}>
+            className={`rounded-lg px-4 py-2 text-sm font-medium shadow-sm text-white ${ACCENT.bg} ${ACCENT.hover}`}>
             + Add {entity.singular}
           </button>
         </div>
@@ -769,35 +892,41 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-              {entity.columns.map((c) => <th key={c.key} className="px-4 py-3 font-medium">{c.label}</th>)}
-              <th className="px-4 py-3 text-right font-medium">Actions</th>
+            <tr className="border-b border-teal-100 bg-teal-50/70 text-teal-900/60 text-xs uppercase tracking-wide">
+              {entity.columns.map((c) => <th key={c.key} className="px-5 py-3.5 font-semibold">{c.label}</th>)}
+              <th className="px-5 py-3.5 text-right font-semibold">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-teal-50">
             {visible.map((row) => (
-              <tr key={row.id} className="hover:bg-slate-50">
+              <tr key={row.id} className="hover:bg-teal-50/50">
                 {entity.columns.map((c) => (
-                  <td key={c.key} className="px-4 py-3 text-slate-700">
-                    {c.badge ? <Badge value={cell(row, c)} /> : cell(row, c)}
+                  <td key={c.key} className="px-5 py-3.5 text-slate-700">
+                    {c.badge ? <Badge value={cell(row, c)} />
+                      : c.key === "name" ? (
+                        <span className="flex items-center gap-3">
+                          <Avatar name={row.name} tone="bg-teal-100 text-teal-800" />
+                          <span className="font-medium text-teal-950">{cell(row, c)}</span>
+                        </span>
+                      ) : cell(row, c)}
                   </td>
                 ))}
-                <td className="whitespace-nowrap px-4 py-3 text-right">
+                <td className="whitespace-nowrap px-5 py-3.5 text-right">
                   {entity.payAction && row.status !== "Paid" && (
-                    <button onClick={() => pay(row)} className="mr-3 font-medium text-emerald-700 hover:underline">Mark Paid</button>
+                    <button onClick={() => pay(row)} className="mr-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100">Mark Paid</button>
                   )}
-                  <button onClick={() => openForm(row)} className="mr-3 font-medium text-slate-700 hover:underline">Edit</button>
-                  <button onClick={() => remove(row)} className="font-medium text-red-600 hover:underline">Delete</button>
+                  <button onClick={() => openForm(row)} className="mr-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 ring-1 ring-teal-200 hover:bg-teal-100">Edit</button>
+                  <button onClick={() => remove(row)} className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600 ring-1 ring-red-200 hover:bg-red-100">Delete</button>
                 </td>
               </tr>
             ))}
             {showLoading && visible.length === 0 && (
-              <tr><td colSpan={entity.columns.length + 1} className="px-4 py-10 text-center text-slate-500">
+              <tr><td colSpan={entity.columns.length + 1} className="px-5 py-12 text-center text-slate-500">
                 Loading {entity.label.toLowerCase()}...
               </td></tr>
             )}
             {!showLoading && visible.length === 0 && (
-              <tr><td colSpan={entity.columns.length + 1} className="px-4 py-10 text-center text-slate-500">
+              <tr><td colSpan={entity.columns.length + 1} className="px-5 py-12 text-center text-slate-500">
                 {query
                   ? `No ${entity.label.toLowerCase()} match "${query}". Try a different search.`
                   : `No records yet. Click "Add ${entity.singular}" to create one.`}
@@ -808,15 +937,15 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
       </div>
 
       {isMain && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600">
+        <div className="flex flex-wrap items-center gap-3 border-t border-teal-100 px-5 py-3.5 text-sm text-slate-600">
           <span>Page {page} of {totalPages} ({total} record(s))</span>
           <div className="ml-auto flex gap-2">
             <button disabled={page <= 1 || listLoading} onClick={() => setPage(page - 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+              className="rounded-lg border border-teal-200 px-3.5 py-1.5 font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-50">
               Previous
             </button>
             <button disabled={page >= totalPages || listLoading} onClick={() => setPage(page + 1)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+              className="rounded-lg border border-teal-200 px-3.5 py-1.5 font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-50">
               Next
             </button>
           </div>
@@ -824,13 +953,13 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
       )}
 
       {editing !== null && (
-        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4">
-          <form onSubmit={submit} className="mt-10 w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" noValidate>
-            <h3 className="mb-5 text-lg font-semibold text-slate-900">
+        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-teal-950/40 backdrop-blur-[2px] p-4">
+          <form onSubmit={submit} className="mt-10 w-full max-w-lg rounded-2xl bg-white p-7 shadow-xl" noValidate>
+            <h3 className="mb-5 text-lg font-bold text-teal-950">
               {editing.id ? `Edit ${entity.singular}` : `Add ${entity.singular}`}
             </h3>
             {formError && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</div>
+              <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{formError}</div>
             )}
             <div className="grid grid-cols-2 gap-4">
               {entity.fields.map((f) => (
@@ -846,7 +975,7 @@ function CrudPage({ entity, rows, data, refresh, notify, loading }) {
             <div className="mt-6 flex justify-end gap-3">
               <button type="button" onClick={() => setEditing(null)}
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-              <button disabled={busy} className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+              <button disabled={busy} className={`rounded-lg px-5 py-2 text-sm font-medium shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
                 {busy ? "Saving..." : "Save"}
               </button>
             </div>
@@ -892,14 +1021,14 @@ function AttendanceWorkflow({ data, refresh, notify }) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+    <div className="rounded-xl border border-teal-100 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 border-b border-teal-100 px-5 py-4">
         <label className="text-sm text-slate-600">Date
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-            className="ml-2 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500" />
         </label>
         <select value={classFilter} onChange={(e) => setClassFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-500">
           <option value="">All Classes</option>
           {classes.map((c) => <option key={c}>{c}</option>)}
         </select>
@@ -907,32 +1036,32 @@ function AttendanceWorkflow({ data, refresh, notify }) {
           Present: {counts.Present || 0} | Absent: {counts.Absent || 0} | Leave: {counts.Leave || 0}
         </span>
         <button onClick={save} disabled={busy}
-          className={`ml-auto rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+          className={`ml-auto rounded-lg px-4 py-2 text-sm font-medium shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
           {busy ? "Saving..." : "Save Attendance"}
         </button>
       </div>
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-teal-50">
         {students.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="min-w-52">
               <div className="text-sm font-medium text-slate-900">{s.name}</div>
               <div className="text-xs text-slate-500">{s.class_name} - {s.section} | Roll {s.roll_no}</div>
             </div>
-            <div className="ml-auto flex overflow-hidden rounded-lg border border-slate-300">
+            <div className="ml-auto flex gap-1 rounded-full bg-teal-50 p-1">
               {["Present", "Absent", "Leave"].map((st) => (
                 <button key={st} onClick={() => setMarks({ ...marks, [s.id]: st })}
                   className={`px-4 py-1.5 text-sm font-medium ${
                     statusOf(s.id) === st
                       ? st === "Present" ? "bg-emerald-600 text-white"
                         : st === "Absent" ? "bg-red-600 text-white" : "bg-amber-500 text-white"
-                      : "bg-white text-slate-600 hover:bg-slate-50"}`}>
+                      : "text-slate-600 hover:bg-white"}`}>
                   {st}
                 </button>
               ))}
             </div>
           </li>
         ))}
-        {students.length === 0 && <li className="px-4 py-10 text-center text-slate-500">No students found.</li>}
+        {students.length === 0 && <li className="px-5 py-12 text-center text-slate-500">No students found.</li>}
       </ul>
     </div>
   );
@@ -944,7 +1073,7 @@ function HospitalWorkflow({ data, refresh, notify }) {
   const [busy, setBusy] = useState("");
   const doctor = (data.doctors || []).find((x) => x.id === Number(bill.doctor_id));
   const total = Number(doctor?.fee || 0) + Number(bill.lab || 0) + Number(bill.medicine || 0) + Number(bill.other || 0);
-  const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-teal-600";
+  const input = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-transparent focus:ring-2 focus:ring-teal-500";
   const people = (key) => (data[key] || []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>);
 
   const book = async (e) => {
@@ -990,9 +1119,14 @@ function HospitalWorkflow({ data, refresh, notify }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <form onSubmit={book} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-1 text-base font-semibold text-slate-900">Book Appointment</h2>
-        <p className="mb-5 text-sm text-slate-500">Choose a patient and doctor, then pick a date and time.</p>
+      <form onSubmit={book} className="rounded-xl border border-teal-100 bg-white p-6 shadow-sm">
+        <div className="mb-5 flex items-center gap-3.5">
+          <div className="inline-flex rounded-xl bg-teal-50 p-2.5 text-teal-700"><Icon d={ICONS.calendar} /></div>
+          <div>
+            <h2 className="text-base font-bold text-teal-950">Book Appointment</h2>
+            <p className="text-sm text-slate-500">Choose a patient and doctor, then pick a date and time.</p>
+          </div>
+        </div>
         <div className="space-y-4">
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Patient *</span>
             <select required className={input} value={appt.patient_id} onChange={(e) => setAppt({ ...appt, patient_id: e.target.value })}>
@@ -1009,15 +1143,20 @@ function HospitalWorkflow({ data, refresh, notify }) {
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Reason for Visit</span>
             <input className={input} value={appt.reason} onChange={(e) => setAppt({ ...appt, reason: e.target.value })} placeholder="e.g. Fever and cough" /></label>
           <button disabled={busy === "book"}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
             {busy === "book" ? "Booking..." : "Book Appointment"}
           </button>
         </div>
       </form>
 
-      <form onSubmit={generate} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-1 text-base font-semibold text-slate-900">Generate Bill</h2>
-        <p className="mb-5 text-sm text-slate-500">Consultation fee is taken from the selected doctor automatically.</p>
+      <form onSubmit={generate} className="rounded-xl border border-teal-100 bg-white p-6 shadow-sm">
+        <div className="mb-5 flex items-center gap-3.5">
+          <div className="inline-flex rounded-xl bg-cyan-50 p-2.5 text-cyan-700"><Icon d={ICONS.cash} /></div>
+          <div>
+            <h2 className="text-base font-bold text-teal-950">Generate Bill</h2>
+            <p className="text-sm text-slate-500">Consultation fee is taken from the selected doctor automatically.</p>
+          </div>
+        </div>
         <div className="space-y-4">
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Patient *</span>
             <select required className={input} value={bill.patient_id} onChange={(e) => setBill({ ...bill, patient_id: e.target.value })}>
@@ -1032,12 +1171,12 @@ function HospitalWorkflow({ data, refresh, notify }) {
                   onChange={(e) => setBill({ ...bill, [k]: e.target.value })} /></label>
             ))}
           </div>
-          <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
-            <span className="text-sm font-medium text-slate-600">Total Bill</span>
-            <span className="text-lg font-semibold text-slate-900">{fmt(total, "currency")}</span>
+          <div className="flex items-center justify-between rounded-lg bg-teal-50 px-4 py-3">
+            <span className="text-sm font-medium text-teal-900">Total Bill</span>
+            <span className="text-lg font-bold text-teal-950">{fmt(total, "currency")}</span>
           </div>
           <button disabled={busy === "bill"}
-            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
+            className={`w-full rounded-lg px-4 py-2.5 text-sm font-medium shadow-sm text-white disabled:opacity-60 ${ACCENT.bg} ${ACCENT.hover}`}>
             {busy === "bill" ? "Generating..." : "Generate Bill"}
           </button>
         </div>
@@ -1106,7 +1245,7 @@ export default function App() {
 
   if (checkingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 font-sans text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-teal-50 font-sans text-teal-700">
         Loading...
       </div>
     );
@@ -1121,59 +1260,78 @@ export default function App() {
 
   const navItem = (key, label, icon) => (
     <button key={key} onClick={() => setView(key)}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-        view === key ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+      className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
+        view === key ? "bg-teal-600 text-white shadow-sm" : "text-slate-600 hover:bg-teal-50 hover:text-teal-900"}`}>
       <Icon d={icon} />{label}
+      {dash?.counts?.[key] !== undefined && (
+        <span className={`ml-auto rounded-full px-2 py-0.5 text-xs font-bold ${
+          view === key ? "bg-white/20 text-white" : "bg-teal-50 text-teal-700"}`}>
+          {dash.counts[key]}
+        </span>
+      )}
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
-        <div className="border-b border-slate-200 px-5 py-5">
+    <div className="min-h-screen bg-teal-50/60 font-sans text-slate-900">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-teal-100 bg-white md:flex">
+        <div className="px-5 pb-2 pt-6">
           <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 items-center justify-center rounded-lg text-sm font-bold text-white ${ACCENT.bg}`}>
-              {CONFIG.short.slice(0, 1)}
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-600 text-white">
+              <Icon d={ICONS.cross} />
             </div>
             <div>
-              <div className="text-sm font-semibold leading-tight">{CONFIG.title}</div>
-              <div className="text-xs text-slate-500">{CONFIG.short} Admin Panel</div>
+              <div className="text-sm font-bold leading-tight text-teal-950">{CONFIG.title}</div>
+              <div className="text-xs text-slate-500">Front Desk &amp; OPD</div>
             </div>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          <div className="px-4 pb-1.5 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Overview</div>
           {navItem("dashboard", "Dashboard", ICONS.dashboard)}
+          <div className="px-4 pb-1.5 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-400">Management</div>
           {CONFIG.entities.map((e) => navItem(e.key, e.label, entityIcon(e.key)))}
-          <div className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-slate-400">Workflow</div>
-          {navItem("workflow", CONFIG.workflowLabel, ICONS.check)}
+          <div className="px-4 pb-1.5 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-400">Workflow</div>
+          {navItem("workflow", CONFIG.workflowLabel, ICONS.pulse)}
         </nav>
-        <div className="border-t border-slate-200 px-5 py-4 text-xs text-slate-500">
-          <div className="mb-2">Signed in as <span className="font-medium text-slate-700">{user.username}</span></div>
-          <button onClick={logout}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            Logout
-          </button>
-          <div className="mt-3">Local SQLite database<br />FastAPI + React</div>
+        <div className="p-4">
+          <div className="rounded-xl bg-teal-50 p-4">
+            <div className="flex items-center gap-3">
+              <Avatar name={user.username} tone="bg-teal-600 text-white" />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-teal-950">{user.username}</div>
+                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Signed in
+                </div>
+              </div>
+            </div>
+            <button onClick={logout}
+              className="mt-3.5 w-full rounded-lg border border-teal-200 bg-white px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-100/60">
+              Logout
+            </button>
+          </div>
+          <div className="mt-3 px-1 text-xs text-slate-400">Local SQLite database · FastAPI + React</div>
         </div>
       </aside>
 
       <div className="md:pl-64">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-8">
+        <header className="sticky top-0 z-30 border-b border-teal-100 bg-white/95 px-4 py-4 backdrop-blur sm:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <h1 className="text-xl font-semibold">{heading}</h1>
+              <h1 className="text-xl font-bold text-teal-950">{heading}</h1>
               <p className="text-sm text-slate-500">{CONFIG.subtitle}</p>
             </div>
             <div className="ml-auto flex items-center gap-3">
-              <span className="hidden text-sm text-slate-500 sm:block">
+              <span className="hidden items-center gap-2 rounded-full border border-teal-100 bg-teal-50/60 px-3.5 py-1.5 text-sm text-teal-900 lg:flex">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 {new Date().toLocaleDateString("en-PK", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
               </span>
               <button onClick={refresh} disabled={loading}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                className="rounded-lg border border-teal-200 px-3.5 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50 disabled:opacity-60">
                 {loading ? "Refreshing..." : "Refresh"}
               </button>
               <button onClick={logout}
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 md:hidden">
+                className="rounded-lg border border-teal-200 px-3.5 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50 md:hidden">
                 Logout
               </button>
             </div>
@@ -1181,8 +1339,8 @@ export default function App() {
           <nav className="mt-3 flex gap-2 overflow-x-auto md:hidden">
             {["dashboard", ...CONFIG.entities.map((e) => e.key), "workflow"].map((key) => (
               <button key={key} onClick={() => setView(key)}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium ${
-                  view === key ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-600"}`}>
+                className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                  view === key ? "bg-teal-600 text-white" : "bg-teal-50 text-teal-900"}`}>
                 {key === "dashboard" ? "Dashboard" : key === "workflow" ? CONFIG.workflowLabel
                   : CONFIG.entities.find((e) => e.key === key).label}
               </button>
@@ -1192,9 +1350,9 @@ export default function App() {
 
         <main className="mx-auto max-w-7xl p-4 sm:p-8">
           {error && (
-            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
           )}
-          {view === "dashboard" && <Dashboard dash={dash} go={setView} loading={loading} />}
+          {view === "dashboard" && <Dashboard dash={dash} go={setView} loading={loading} data={data} />}
           {activeEntity && (
             <CrudPage key={activeEntity.key} entity={activeEntity} rows={data[activeEntity.key] || []}
               data={data} refresh={refresh} notify={notify} loading={loading} />
@@ -1206,8 +1364,8 @@ export default function App() {
       </div>
 
       {toast && (
-        <div className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-lg px-4 py-3 text-sm font-medium text-white shadow-lg ${
-          toast.isError ? "bg-red-600" : "bg-emerald-600"}`}>
+        <div className={`fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
+          toast.isError ? "bg-red-600" : "bg-teal-700"}`}>
           {toast.message}
         </div>
       )}
