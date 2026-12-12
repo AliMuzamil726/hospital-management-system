@@ -6,6 +6,21 @@ Built with **React + Vite + Tailwind CSS** (frontend), **Python FastAPI** (backe
 REST API) and a local **SQLite** database that is created and seeded with realistic
 sample data automatically on first run. No external database setup is needed.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[React + Vite + Tailwind UI<br/>Dashboard / Patients / Doctors<br/>Appointments / Bills] -->|REST /api + JWT Bearer| API[FastAPI backend<br/>Pydantic validation]
+    API --> AUTH[Auth<br/>PBKDF2 password hashing]
+    API --> DB[(SQLite<br/>auto-created + seeded)]
+    API --> CSV[CSV export<br/>GET /api/patients/export.csv]
+    API -->|paginated lists<br/>items, total, page, page_size| UI
+```
+
+Every API route except `/api/health` and `/api/auth/login` requires a JWT
+Bearer token. List endpoints support search, sorting and pagination, and a
+bill can be marked paid through `POST /api/bills/{id}/pay`.
+
 ## Default login
 
 | Username | Password |
@@ -148,3 +163,4 @@ hospital-management-system/
 The SQLite file `backend/app.db` is created on first run and seeded with sample
 records plus the default admin user. Delete it and restart the backend to reset
 the demo data.
+
