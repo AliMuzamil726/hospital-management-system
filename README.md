@@ -1,5 +1,7 @@
 # Hospital Management System
 
+[![CI](https://github.com/AliMuzamil726/hospital-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/AliMuzamil726/hospital-management-system/actions/workflows/ci.yml)
+
 A complete hospital administration system for patient registration, doctors, appointment booking and billing.
 
 Built with **React + Vite + Tailwind CSS** (frontend), **Python FastAPI** (backend
