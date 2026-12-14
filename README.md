@@ -8,6 +8,22 @@ Built with **React + Vite + Tailwind CSS** (frontend), **Python FastAPI** (backe
 REST API) and a local **SQLite** database that is created and seeded with realistic
 sample data automatically on first run. No external database setup is needed.
 
+![Hospital Management System dashboard](https://raw.githubusercontent.com/AliMuzamil726/portfolio/main/assets/hospital-management-system.png)
+
+## Demo & proof
+
+- **Try it locally:** double-click `START_HOSPITAL_MANAGEMENT_SYSTEM.bat`
+  (Windows) — it sets up the environment, starts backend + frontend and opens
+  the app. Sign in with the seeded demo admin login below; the database is
+  created and seeded with sample data on first run, so no setup or real
+  patient data is involved.
+- **Verified by CI:** the badge above runs on every push — backend
+  `pytest` suite (14 API tests: auth/token rejection, record create/search,
+  validation, duplicate/foreign-key errors, pagination/sorting, CSV export)
+  plus a production frontend build.
+- No hosted live demo yet; the screenshot above is the real dashboard from
+  the seeded demo data.
+
 ## Architecture
 
 ```mermaid
